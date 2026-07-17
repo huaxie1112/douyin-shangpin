@@ -1,29 +1,29 @@
 ﻿{
-  "envId": "请替换为你的 CloudBase 环境ID",
-  "framework": {
-    "name": "douyin-stock-monitor",
-    "plugins": {
-      "client": {
-        "use": "@cloudbase/framework-plugin-website",
-        "inputs": {
-          "outputPath": "site",
-          "cloudPath": "/"
-        }
-      },
-      "api": {
-        "use": "@cloudbase/framework-plugin-function",
-        "inputs": {
-          "functionRootPath": "functions",
-          "functions": [
-            {
-              "name": "api",
-              "timeout": 30,
-              "runtime": "Nodejs18.15",
-              "handler": "index.main"
-            }
-          ]
-        }
-      }
-    }
-  }
+    "envId":  "geren-d8ggn19r072fe7fba",
+    "framework":  {
+                      "name":  "douyin-stock-monitor",
+                      "plugins":  {
+                                      "client":  {
+                                                     "use":  "@cloudbase/framework-plugin-website",
+                                                     "inputs":  {
+                                                                    "outputPath":  "site",
+                                                                    "cloudPath":  "/douyin-stock/"
+                                                                }
+                                                 },
+                                      "api":  {
+                                                  "use":  "@cloudbase/framework-plugin-function",
+                                                  "inputs":  {
+                                                                 "functionRootPath":  "functions",
+                                                                 "functions":  [
+                                                                                   {
+                                                                                       "name":  "api",
+                                                                                       "timeout":  30,
+                                                                                       "runtime":  "Nodejs18.15",
+                                                                                       "handler":  "index.main"
+                                                                                   }
+                                                                               ]
+                                                             }
+                                              }
+                                  }
+                  }
 }
