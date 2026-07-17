@@ -1,5 +1,17 @@
 ﻿# 抖音库存手机监控 - CloudBase 版本
 
+GitHub 仓库：
+
+```text
+https://github.com/huaxie1112/douyin-shangpin
+```
+
+CloudBase 环境 ID：
+
+```text
+geren-d8ggn19r072fe7fba
+```
+
 这个版本用于：
 
 - 手机访问云端网站
@@ -21,15 +33,13 @@ cloudbase-version/
 
 ## 第一步：准备 CloudBase
 
-1. 在腾讯云开通 CloudBase 环境。
-2. 记下环境 ID。
-3. 把 `cloudbaserc.json` 里的：
+`cloudbaserc.json` 已经配置为你的环境：
 
-```json
-"envId": "请替换为你的 CloudBase 环境ID"
+```text
+geren-d8ggn19r072fe7fba
 ```
 
-改成你的真实环境 ID。
+网页会发布到 `/douyin-stock/`，这样不会覆盖你之前上传的网站首页。
 
 ## 第二步：设置电脑助手密钥
 
@@ -126,3 +136,4 @@ pc-agent/启动电脑助手.bat
 - 所以必须保持电脑助手运行，由电脑助手主动连接云端任务。
 - 程序不进入商家后台，不提交订单，不付款。
 - 如果页面没有公开库存或数量选择器，会标记为“未公开”。
+
