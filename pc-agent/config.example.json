@@ -1,0 +1,6 @@
+﻿{
+  "apiBaseUrl": "部署后填写 CloudBase 云函数 HTTP 访问地址",
+  "agentSecret": "请改成一串只有你知道的密钥",
+  "debugPort": 9223,
+  "lowStockLimit": 30
+}

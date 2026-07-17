@@ -1,0 +1,116 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>抖音库存手机监控</title>
+  <script src="./config.js"></script>
+  <style>
+    :root{--bg:#f6f7fb;--card:#fff;--text:#111827;--muted:#6b7280;--brand:#1677ff;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--unk:#64748b;--line:#e5e7eb}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif}header{padding:20px 16px 16px;background:linear-gradient(135deg,#111827,#2563eb);color:#fff}h1{font-size:22px;margin:0 0 6px}header p{margin:0;opacity:.9;line-height:1.55;font-size:14px}main{padding:14px;max-width:980px;margin:0 auto}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 6px 18px rgba(15,23,42,.05)}label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;background:#fff}textarea{min-height:74px;resize:vertical}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}button{border:0;border-radius:12px;padding:12px 14px;background:var(--brand);color:white;font-weight:700;font-size:15px}button.secondary{background:#374151}button.light{background:#eef2ff;color:#1f2937}.hint{color:var(--muted);font-size:13px;line-height:1.6;margin-top:8px}.status{white-space:pre-wrap;font-weight:700;line-height:1.6}.tabs{display:flex;gap:8px;overflow:auto;padding-bottom:4px}.tab{white-space:nowrap;background:#eef2ff;color:#1f2937}.tab.active{background:var(--brand);color:#fff}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.stat{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fafafa}.stat .v{font-size:24px;font-weight:800;margin-top:4px}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.unk{color:var(--unk)}.pill{display:inline-block;border-radius:999px;padding:3px 8px;font-size:12px;font-weight:800}.pill.in_stock{background:#dcfce7;color:#166534}.pill.low_stock{background:#fef3c7;color:#92400e}.pill.out_stock{background:#fee2e2;color:#991b1b}.pill.unknown{background:#e2e8f0;color:#334155}.item{border-top:1px solid var(--line);padding:12px 0}.item:first-child{border-top:0}.name{font-weight:800;line-height:1.45}.meta{color:var(--muted);font-size:13px;margin-top:5px;line-height:1.5}.link{color:var(--brand);word-break:break-all}.empty{text-align:center;color:var(--muted);padding:26px 8px}.settings{display:none}.settings.show{display:block}.small{font-size:12px;color:var(--muted)}@media(min-width:720px){.stats{grid-template-columns:repeat(5,1fr)}}
+  </style>
+</head>
+<body>
+<header>
+  <h1>抖音库存手机监控</h1>
+  <p>手机发起任务；电脑助手调用你电脑 Chrome 扫描。需要登录/验证码时，页面会提示你去电脑处理。</p>
+</header>
+<main>
+  <section class="card">
+    <div class="row">
+      <button id="toggleSettings" class="secondary">设置</button>
+      <button id="refreshBtn" class="light">刷新</button>
+    </div>
+    <div id="settings" class="settings">
+      <label>CloudBase 云函数 API 地址</label>
+      <input id="apiUrl" placeholder="例如：https://xxx.service.tcloudbase.com/api" />
+      <div class="row" style="margin-top:8px"><button id="saveSettings">保存设置</button></div>
+      <p class="hint">部署后把云函数 HTTP 访问地址填在这里。这个地址会保存在当前手机浏览器。</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <label>抖音号 / 店铺名 / 商品名 / 商品链接 / 橱窗链接</label>
+    <textarea id="target" placeholder="例如：某某店铺，或粘贴抖音商品/橱窗分享链接"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button id="createTaskBtn">开始扫描</button>
+    </div>
+    <p class="hint">提交后，请确保电脑上的“电脑助手”正在运行。电脑助手会打开 Chrome；如果需要登录/验证码，手机页面会显示提醒。</p>
+    <div id="status" class="status hint"></div>
+  </section>
+
+  <section class="card">
+    <label>任务记录</label>
+    <select id="taskSelect"></select>
+    <p id="taskInfo" class="hint"></p>
+    <div class="stats">
+      <div class="stat"><div class="small">商品</div><div id="sTotal" class="v">-</div></div>
+      <div class="stat"><div class="small">有库存</div><div id="sIn" class="v ok">-</div></div>
+      <div class="stat"><div class="small">少于30件</div><div id="sLow" class="v warn">-</div></div>
+      <div class="stat"><div class="small">无库存</div><div id="sOut" class="v bad">-</div></div>
+      <div class="stat"><div class="small">未公开</div><div id="sUnknown" class="v unk">-</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="tabs">
+      <button class="tab active" data-tab="low_stock">少于30件</button>
+      <button class="tab" data-tab="in_stock">有库存</button>
+      <button class="tab" data-tab="out_stock">无库存</button>
+      <button class="tab" data-tab="unknown">未公开</button>
+      <button class="tab" data-tab="changes">变化</button>
+      <button class="tab" data-tab="all">全部</button>
+    </div>
+    <div id="list"></div>
+  </section>
+</main>
+<script>
+const statusName = {in_stock:'有库存', low_stock:'少于30件', out_stock:'无库存', unknown:'未公开'};
+const $ = id => document.getElementById(id);
+const state = {tasks: [], task: null, tab: 'low_stock'};
+function apiBase(){ return localStorage.getItem('apiBaseUrl') || (window.APP_CONFIG && window.APP_CONFIG.API_BASE_URL) || ''; }
+function setStatus(text, cls='hint'){ $('status').className = 'status ' + cls; $('status').textContent = text; }
+function esc(v){ return String(v ?? '').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])); }
+async function callApi(action, body={}){
+  const url = apiBase();
+  if(!url) throw new Error('请先点“设置”，填写 CloudBase 云函数 API 地址。');
+  const res = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action, ...body})});
+  const data = await res.json();
+  if(!res.ok || !data.ok) throw new Error(data.error || '请求失败');
+  return data;
+}
+async function refreshTasks(selectId){
+  const data = await callApi('listTasks', {limit:50});
+  state.tasks = data.tasks || [];
+  const sel = $('taskSelect'); sel.innerHTML = '';
+  if(!state.tasks.length){ sel.innerHTML = '<option>暂无任务</option>'; state.task=null; render(); return; }
+  for(const t of state.tasks){ const opt=document.createElement('option'); opt.value=t._id; opt.textContent=`${fmtStatus(t)}｜${t.target || ''}`.slice(0,80); sel.appendChild(opt); }
+  sel.value = selectId || state.tasks[0]._id;
+  await loadTask(sel.value);
+}
+function fmtStatus(t){ return ({pending:'等待',running:'扫描中',need_login:'需登录',done:'完成',error:'失败'}[t.status] || t.status || '未知'); }
+async function loadTask(id){ const data=await callApi('getTask',{taskId:id}); state.task=data.task; render(); }
+function render(){
+  const t=state.task; const stats=(t&&t.stats)||{};
+  $('taskInfo').textContent = t ? `${t.statusText || ''}${t.message ? '｜'+t.message : ''}${t.needUserAction ? '｜请到电脑 Chrome 处理登录/验证码' : ''}` : '暂无任务';
+  $('sTotal').textContent = stats.total ?? '-'; $('sIn').textContent = stats.inStock ?? '-'; $('sLow').textContent = stats.lowStock ?? '-'; $('sOut').textContent = stats.outStock ?? '-'; $('sUnknown').textContent = stats.unknown ?? '-';
+  let rows=[];
+  if(!t){ $('list').innerHTML='<div class="empty">暂无数据</div>'; return; }
+  if(state.tab==='changes') rows=t.changes||[]; else rows=t.items||[];
+  if(state.tab !== 'all' && state.tab !== 'changes') rows=rows.filter(x=>x.stockStatus===state.tab);
+  if(!rows.length){ $('list').innerHTML='<div class="empty">没有符合条件的数据</div>'; return; }
+  $('list').innerHTML = rows.map(row => state.tab==='changes' ? renderChange(row) : renderItem(row)).join('');
+}
+function renderItem(row){ return `<div class="item"><div><span class="pill ${esc(row.stockStatus||'unknown')}">${statusName[row.stockStatus]||row.stockStatus||'未公开'}</span></div><div class="name">${esc(row.name)}</div><div class="meta">价格：${esc(row.price||'-')}｜公开库存：${row.visibleStock ?? '-'}</div><div class="meta">${esc(row.note||'')}</div>${row.url?`<div class="meta"><a class="link" href="${esc(row.url)}" target="_blank">${esc(row.url)}</a></div>`:''}</div>`; }
+function renderChange(row){ return `<div class="item"><div><span class="pill unknown">${esc(row.type)}</span></div><div class="name">${esc(row.name)}</div><div class="meta">${esc(row.oldStatus||'-')} → ${esc(row.newStatus||'-')}</div><div class="meta">价格：${esc(row.oldPrice||'-')} → ${esc(row.newPrice||'-')}</div>${row.url?`<div class="meta"><a class="link" href="${esc(row.url)}" target="_blank">${esc(row.url)}</a></div>`:''}</div>`; }
+$('toggleSettings').onclick=()=>{$('settings').classList.toggle('show'); $('apiUrl').value=apiBase();};
+$('saveSettings').onclick=()=>{localStorage.setItem('apiBaseUrl',$('apiUrl').value.trim()); setStatus('设置已保存。');};
+$('createTaskBtn').onclick=async()=>{try{const target=$('target').value.trim(); if(!target) return setStatus('请先输入要扫描的抖音内容。','bad'); setStatus('正在创建任务...'); const data=await callApi('createTask',{target}); setStatus('任务已创建，请保持电脑助手运行。'); await refreshTasks(data.taskId);}catch(e){setStatus(e.message,'bad');}};
+$('refreshBtn').onclick=async()=>{try{await refreshTasks($('taskSelect').value); setStatus('已刷新。');}catch(e){setStatus(e.message,'bad');}};
+$('taskSelect').onchange=()=>loadTask($('taskSelect').value).catch(e=>setStatus(e.message,'bad'));
+document.querySelectorAll('.tab').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); state.tab=btn.dataset.tab; render();});
+$('apiUrl').value=apiBase();
+refreshTasks().catch(e=>setStatus(e.message,'bad'));
+setInterval(()=>{ if(apiBase()) refreshTasks($('taskSelect').value).catch(()=>{}); }, 8000);
+</script>
+</body>
+</html>

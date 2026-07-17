@@ -1,0 +1,16 @@
+﻿{
+  "name": "douyin-stock-monitor-cloudbase",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "deploy": "tcb framework deploy",
+    "deploy:site": "tcb hosting deploy site -e $env:CLOUDBASE_ENV_ID",
+    "deploy:function": "tcb fn deploy api -e $env:CLOUDBASE_ENV_ID"
+  },
+  "dependencies": {
+    "@cloudbase/node-sdk": "latest"
+  },
+  "devDependencies": {
+    "@cloudbase/cli": "latest"
+  }
+}
